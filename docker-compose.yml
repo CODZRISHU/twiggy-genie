@@ -1,0 +1,81 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: twiggy-mongo
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok' || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mongo-init:
+    image: mongo:7
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: "no"
+    command: >
+      bash -c "mongosh --host mongo:27017 --eval '
+        try { rs.status(); }
+        catch (e) { rs.initiate({ _id: \"rs0\", members: [{ _id: 0, host: \"mongo:27017\" }] }); }
+      '"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: twiggy-api
+    depends_on:
+      mongo-init:
+        condition: service_completed_successfully
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: mongodb://mongo:27017/twiggy_genie?replicaSet=rs0
+      JWT_SECRET: ${JWT_SECRET:-change-this-docker-jwt-secret-minimum-32-chars}
+      COOKIE_SECRET: ${COOKIE_SECRET:-change-this-docker-cookie-secret-min-32-chars}
+      COOKIE_SECURE: "false"
+      API_PORT: 3001
+      CORS_ORIGINS: http://localhost:5173,http://localhost:8080
+      AI_PROVIDER: ${AI_PROVIDER:-auto}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+    ports:
+      - "3001:3001"
+    command: sh -c "npx prisma db push --schema=packages/database/prisma/schema.prisma --skip-generate && node packages/database/dist/seed.js && node apps/api/dist/server.js"
+
+  mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile.mcp
+    container_name: twiggy-mcp
+    depends_on:
+      - api
+    environment:
+      NODE_ENV: production
+      MCP_PORT: 3002
+      API_BASE_URL: http://api:3001
+      JWT_SECRET: ${JWT_SECRET:-change-this-docker-jwt-secret-minimum-32-chars}
+    ports:
+      - "3002:3002"
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      args:
+        VITE_API_URL: http://localhost:3001
+        VITE_MCP_URL: http://localhost:3002/mcp
+    container_name: twiggy-web
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
+volumes:
+  mongo_data:
