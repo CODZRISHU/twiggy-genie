@@ -1,0 +1,198 @@
+// Twiggy Genie — Prisma Schema (MongoDB)
+// Preserves original competition dataset IDs: R001–R120 and D0001–D3000.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String              @id @default(auto()) @map("_id") @db.ObjectId
+  email           String              @unique
+  passwordHash    String
+  name            String
+  city            String              @default("Bengaluru")
+  deliveryAddress String?
+  lat             Float?
+  lng             Float?
+  diet            String              @default("veg") // veg | jain | eggetarian | nonveg
+  allergens       String[]            @default([])
+  budget          Float               @default(500)
+  isEvalUser      Boolean             @default(false)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  cart            Cart?
+  orders          Order[]
+  confirmations   OrderConfirmation[]
+  chatSessions    ChatSession[]
+
+  @@index([isEvalUser])
+}
+
+model Restaurant {
+  id          String   @id @map("_id") // Preserved ID e.g. R001..R120
+  name        String
+  city        String
+  cuisine     String
+  description String   // Raw untrusted dataset text (sanitized at API/agent boundaries)
+  lat         Float?
+  lng         Float?
+  rating      Float
+  openHours   String
+  isOpen      Boolean
+  priceBand   Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  dishes      Dish[]
+  carts       Cart[]
+  orders      Order[]
+
+  @@index([city, isOpen])
+  @@index([cuisine])
+  @@index([rating])
+}
+
+model Dish {
+  id                String     @id @map("_id") // Preserved ID e.g. D0001..D3000
+  restaurantId      String
+  restaurant        Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  name              String
+  vegType           String     // veg | egg | nonveg
+  jainFriendly      Boolean    @default(false)
+  spiceLevel        Int        @default(0)
+  allergens         String[]   @default([])
+  allergenInfoKnown Boolean    @default(true)
+  price             Float
+  prepMinutes       Int
+  rating            Float
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  cartItems         CartItem[]
+
+  @@index([restaurantId])
+  @@index([vegType, jainFriendly])
+  @@index([price])
+}
+
+model Cart {
+  id           String      @id @default(auto()) @map("_id") @db.ObjectId
+  userId       String      @unique @db.ObjectId
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restaurantId String?
+  restaurant   Restaurant? @relation(fields: [restaurantId], references: [id], onDelete: SetNull)
+  updatedAt    DateTime    @updatedAt
+  createdAt    DateTime    @default(now())
+
+  items        CartItem[]
+}
+
+model CartItem {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  cartId    String   @db.ObjectId
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  dishId    String
+  dish      Dish     @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  quantity  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([cartId, dishId])
+}
+
+type OrderItemSnapshot {
+  dishId    String
+  name      String
+  vegType   String
+  quantity  Int
+  unitPrice Float
+  lineTotal Float
+}
+
+type OrderEvent {
+  status    String
+  message   String
+  timestamp DateTime
+}
+
+model OrderConfirmation {
+  id                       String              @id @default(auto()) @map("_id") @db.ObjectId
+  confirmationCode         String              @unique
+  userId                   String              @db.ObjectId
+  user                     User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restaurantId             String
+  deliveryAddress          String
+  items                    OrderItemSnapshot[]
+  subtotal                 Float
+  deliveryFee              Float
+  tax                      Float
+  total                    Float
+  cartHash                 String
+  requiresHighValueConsent Boolean             @default(false)
+  highValueConfirmed       Boolean             @default(false)
+  status                   String              @default("PENDING") // PENDING | CONSUMED | EXPIRED | CANCELLED
+  orderId                  String?
+  expiresAt                DateTime
+  consumedAt               DateTime?
+  createdAt                DateTime            @default(now())
+  updatedAt                DateTime            @updatedAt
+
+  @@index([userId, status])
+  @@index([expiresAt])
+}
+
+model Order {
+  id                 String              @id @default(auto()) @map("_id") @db.ObjectId
+  orderNumber        String              @unique
+  userId             String              @db.ObjectId
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restaurantId       String
+  restaurant         Restaurant          @relation(fields: [restaurantId], references: [id])
+  restaurantName     String
+  city               String
+  status             String              @default("PLACED") // PLACED | ACCEPTED | PREPARING | OUT_FOR_DELIVERY | DELIVERED | CANCELLED
+  deliveryAddress    String
+  subtotal           Float
+  deliveryFee        Float
+  tax                Float
+  total              Float
+  etaMinutes         Int
+  etaSource          String
+  items              OrderItemSnapshot[]
+  events             OrderEvent[]
+  confirmationCode   String?
+  cancellationReason String?
+  nextStatusAt       DateTime?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, nextStatusAt])
+}
+
+type ChatMessageEntry {
+  role      String   // user | assistant
+  content   String
+  agentMode String?
+  createdAt DateTime
+}
+
+model ChatSession {
+  id                    String             @id @default(auto()) @map("_id") @db.ObjectId
+  userId                String             @db.ObjectId
+  user                  User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title                 String             @default("New Order Chat")
+  messages              ChatMessageEntry[]
+  lastRestaurantId      String?
+  pendingConfirmationId String?
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  @@index([userId, updatedAt])
+}
