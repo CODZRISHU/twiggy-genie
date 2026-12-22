@@ -14,7 +14,6 @@ import {
   Zap,
 } from "lucide-react";
 import { Badge, buttonVariants, Card } from "../components/ui";
-import { MCP_PUBLIC_URL } from "../lib/api";
 
 export function LandingPage() {
   return (
@@ -257,50 +256,37 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* For Developers / Judges MCP Card (cleanly placed on landing page) */}
+      {/* Clean Consumer Bottom CTA */}
       <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
-        <div className="relative overflow-hidden rounded-3xl border border-stone-800 bg-gradient-to-br from-stone-950 via-stone-900 to-[#24160e] text-white shadow-2xl">
-          <div className="grid gap-8 p-7 sm:p-11 lg:grid-cols-2 lg:items-center">
-            <div className="space-y-4">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/20 px-3 py-1 text-xs font-bold text-orange-300 ring-1 ring-inset ring-orange-500/30">
-                <Terminal className="h-3.5 w-3.5" />
-                For Developers & AI Assistants
-              </span>
-              <h2 className="font-display text-2xl font-extrabold sm:text-3xl leading-tight">
-                Plug into Claude Desktop, Cursor, or MCP Inspector
-              </h2>
-              <p className="text-sm text-stone-300 leading-relaxed">
-                Generate a scoped Bearer JWT from <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-orange-300">POST /api/eval/token</code> and attach our remote Streamable HTTP endpoint.
-              </p>
-              <div className="flex flex-wrap gap-1.5 pt-1 text-[11px]">
-                {[
-                  "search_restaurants",
-                  "get_menu",
-                  "add_to_cart",
-                  "view_cart",
-                  "preview_order",
-                  "place_order",
-                  "track_order",
-                  "cancel_order",
-                ].map((tool) => (
-                  <code key={tool} className="rounded-lg bg-white/10 px-2.5 py-1 font-mono text-orange-200">
-                    {tool}
-                  </code>
-                ))}
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-white/10 bg-black/45 p-5 font-mono text-xs text-stone-200 overflow-x-auto backdrop-blur-sm">
-              <pre>{`{
-  "mcpServers": {
-    "twiggy-genie": {
-      "url": "${MCP_PUBLIC_URL}",
-      "headers": {
-        "Authorization": "Bearer <YOUR_JWT_TOKEN>"
-      }
-    }
-  }
-}`}</pre>
+        <div className="relative overflow-hidden rounded-3xl border border-stone-800 bg-gradient-to-br from-stone-950 via-stone-900 to-[#28150b] px-7 py-12 text-center text-white shadow-2xl sm:px-12 sm:py-16">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 left-1/2 h-64 w-96 -translate-x-1/2 rounded-full bg-orange-500/20 blur-3xl"
+          />
+          <div className="relative mx-auto max-w-2xl space-y-5">
+            <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+              Hungry? Let Genie find your safest, tastiest meal.
+            </h2>
+            <p className="text-sm text-stone-300 sm:text-base leading-relaxed">
+              Browse 120 restaurants and 3,000 dishes across 6 cities — with dietary preferences, allergen safety, and transparent confirmation built right in.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <Link to="/chat" className={buttonVariants({ size: "lg", className: "rounded-2xl px-7" })}>
+                <Sparkles className="h-4 w-4" />
+                Start Ordering with Genie
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/restaurants"
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "lg",
+                  className: "rounded-2xl border-white/20 bg-white/10 px-6 text-white hover:bg-white/20 hover:border-white/30",
+                })}
+              >
+                <UtensilsCrossed className="h-4 w-4" />
+                Explore Menus
+              </Link>
             </div>
           </div>
         </div>

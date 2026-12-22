@@ -166,6 +166,3 @@ export const api = {
     explicitHighValueConsent?: boolean;
   }) => request<ChatResponse>("/api/chat", { method: "POST", body: JSON.stringify(input) }),
 };
-
-export const MCP_PUBLIC_URL =
-  (import.meta.env.VITE_MCP_URL as string | undefined) || "http://localhost:3002/mcp";
