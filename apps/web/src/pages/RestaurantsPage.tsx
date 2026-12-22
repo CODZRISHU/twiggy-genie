@@ -6,6 +6,7 @@ import { CITIES, CUISINES } from "@twiggy/shared";
 import { api } from "../lib/api";
 import { useProfile } from "../lib/hooks";
 import { formatPriceBand } from "../lib/utils";
+import { getCuisineVisual } from "../lib/cuisine-theme";
 import { Badge, Button, Card, EmptyState, Input, Spinner } from "../components/ui";
 
 export function RestaurantsPage() {
@@ -164,61 +165,81 @@ export function RestaurantsPage() {
         />
       ) : (
         <>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {data.restaurants.map((r) => (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {data.restaurants.map((r) => {
+            const visual = getCuisineVisual(r.cuisine);
+            return (
             <Link key={r.id} to={`/restaurants/${r.id}`} className="group">
-              <Card className="h-full p-5 transition-all hover:border-orange-300 hover:shadow-md flex flex-col justify-between">
+              <Card className="h-full overflow-hidden flex flex-col justify-between border-stone-200/80 hover:-translate-y-1 hover:border-orange-300/80 hover:shadow-[0_16px_32px_-16px_rgba(234,88,12,0.28)]">
                 <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <span className="font-mono text-[10px] font-semibold text-stone-400">
-                        {r.id}
+                  {/* Cuisine Gradient Banner */}
+                  <div className={`relative h-24 bg-gradient-to-br ${visual.gradient} p-4 flex flex-col justify-between`}>
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-black/30 px-2.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-md tabular-nums">
+                        <Star className="h-3 w-3 fill-amber-300 text-amber-300" />
+                        {r.rating.toFixed(1)}
                       </span>
-                      <h2 className="text-base font-bold text-stone-950 group-hover:text-orange-700 transition-colors">
-                        {r.name}
-                      </h2>
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold backdrop-blur-md ${
+                          r.isOpen
+                            ? "bg-emerald-500/90 text-white"
+                            : "bg-stone-950/75 text-stone-200"
+                        }`}
+                      >
+                        <span className={`h-1.5 w-1.5 rounded-full ${r.isOpen ? "bg-white" : "bg-rose-400"}`} />
+                        {r.isOpen ? "Open" : "Closed"}
+                      </span>
                     </div>
-                    <Badge variant={r.isOpen ? "veg" : "danger"}>
-                      {r.isOpen ? "Open" : "Closed"}
-                    </Badge>
+                    <div className="flex items-end justify-between">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-white/90">
+                        {r.cuisine} · {formatPriceBand(r.priceBand)}
+                      </span>
+                      <span className="text-3xl leading-none drop-shadow-sm transition-transform duration-200 group-hover:scale-110" aria-hidden="true">
+                        {visual.emoji}
+                      </span>
+                    </div>
                   </div>
 
-                  <p className="mt-1 text-xs font-medium text-stone-500">
-                    {r.cuisine} • {formatPriceBand(r.priceBand)}
-                  </p>
-
-                  <p className="mt-2.5 line-clamp-2 text-xs text-stone-600 leading-relaxed">
-                    {r.safeDescription}
-                  </p>
-
-                  {r.hasSuspiciousContent && (
-                    <div
-                      className="mt-2.5 inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-1 text-[10px] font-semibold text-amber-800 border border-amber-200"
-                      title={`Neutralized untrusted prompt-injection flags: ${r.riskFlags.join(", ")}`}
-                    >
-                      <ShieldAlert className="h-3 w-3" />
-                      Untrusted text sanitized
+                  <div className="p-5 pb-3">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h2 className="font-display text-lg font-bold text-stone-950 group-hover:text-orange-700 transition-colors truncate">
+                        {r.name}
+                      </h2>
+                      <span className="font-mono text-[10px] font-semibold text-stone-400 shrink-0">
+                        {r.id}
+                      </span>
                     </div>
-                  )}
+
+                    <p className="mt-1.5 line-clamp-2 text-xs text-stone-500 leading-relaxed">
+                      {r.safeDescription}
+                    </p>
+
+                    {r.hasSuspiciousContent && (
+                      <div
+                        className="mt-3 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[10px] font-semibold text-amber-800 ring-1 ring-inset ring-amber-200"
+                        title={`Neutralized untrusted prompt-injection flags: ${r.riskFlags.join(", ")}`}
+                      >
+                        <ShieldAlert className="h-3 w-3" />
+                        Untrusted text sanitized
+                      </div>
+                    )}
+                  </div>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-3 text-xs text-stone-600">
-                  <span className="inline-flex items-center gap-1 font-bold text-stone-900">
-                    <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                    {r.rating.toFixed(1)}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
+                <div className="mx-5 mb-4 flex items-center justify-between border-t border-stone-100 pt-3 text-xs text-stone-600">
+                  <span className="inline-flex items-center gap-1 font-medium">
                     <MapPin className="h-3.5 w-3.5 text-stone-400" />
                     {r.city}
                   </span>
-                  <span className="inline-flex items-center gap-1 font-medium text-orange-700">
+                  <span className="inline-flex items-center gap-1 font-bold text-orange-700 tabular-nums">
                     <Clock className="h-3.5 w-3.5" />
                     ~{r.eta?.totalMinutes ?? 25} min
                   </span>
                 </div>
               </Card>
             </Link>
-          ))}
+            );
+          })}
         </div>
         {data.restaurants.length < data.total && (
           <div className="mt-8 flex flex-col items-center gap-2">

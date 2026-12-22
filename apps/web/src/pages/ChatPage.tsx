@@ -179,7 +179,7 @@ export function ChatPage() {
   return (
     <div className="mx-auto flex h-[calc(100dvh-4.25rem)] min-h-[520px] max-w-5xl flex-col overflow-hidden px-4 py-3 sm:px-6">
       {/* User Safety Profile Strip */}
-      <div className="mb-3 shrink-0 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-stone-200 bg-white px-4 py-2.5 text-xs">
+      <div className="mb-3 shrink-0 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-stone-200/80 bg-white/85 px-4 py-2.5 text-xs shadow-[0_2px_10px_-4px_rgba(24,20,17,0.06)] backdrop-blur-md">
         <div className="flex flex-wrap items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-emerald-600" />
           <span className="font-semibold text-stone-800">Active Guardrails:</span>
@@ -196,7 +196,7 @@ export function ChatPage() {
       </div>
 
       {/* Chat Thread */}
-      <div ref={threadRef} className="flex-1 overflow-y-auto space-y-4 rounded-2xl border border-stone-200/80 bg-white/60 p-4 sm:p-5">
+      <div ref={threadRef} className="flex-1 overflow-y-auto space-y-4 rounded-3xl border border-stone-200/80 bg-white/75 p-4 sm:p-6 shadow-[0_8px_30px_-18px_rgba(24,20,17,0.12)] backdrop-blur-md">
         {messages.map((msg) => (
           <div
             key={msg.id}
@@ -423,13 +423,13 @@ export function ChatPage() {
         }}
       >
         <Input
-          className="h-12 rounded-2xl bg-white px-4 text-sm shadow-sm"
+          className="h-12 rounded-2xl border-stone-200/90 bg-white/95 px-5 text-sm shadow-[0_4px_16px_-8px_rgba(24,20,17,0.12)]"
           placeholder="Ask Genie to find dishes, edit your cart, or place an order..."
           value={input}
           onChange={(e) => setInput(e.target.value)}
           disabled={sending}
         />
-        <Button type="submit" size="lg" className="px-5" loading={sending} aria-label="Send message">
+        <Button type="submit" size="lg" className="rounded-2xl px-5" loading={sending} aria-label="Send message">
           <Send className="h-4 w-4" />
         </Button>
       </form>

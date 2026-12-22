@@ -1,24 +1,37 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --color-brand-50: #fff7ed;
   --color-brand-100: #ffedd5;
   --color-brand-500: #f97316;
   --color-brand-600: #ea580c;
   --color-brand-700: #c2410c;
   --color-cream: #fffbf7;
-  --color-ink: #1c1917;
+  --color-ink: #181411;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
   }
 
   body {
     background-color: var(--color-cream);
+    background-image:
+      radial-gradient(60rem 36rem at 88% -6%, rgba(251, 146, 60, 0.14), transparent 65%),
+      radial-gradient(50rem 30rem at -6% 18%, rgba(253, 186, 116, 0.14), transparent 60%);
+    background-attachment: fixed;
     color: var(--color-ink);
   }
 
@@ -29,7 +42,11 @@
   }
 }
 
-/* Subtle custom scrollbars for chat and cart drawer */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth modern scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -38,17 +55,17 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d6d3d1;
+  background: rgba(168, 162, 158, 0.55);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #a8a29e;
+  background: rgba(120, 113, 108, 0.8);
 }
 
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -56,6 +73,25 @@
   }
 }
 
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
 .animate-fade-up {
-  animation: fadeSlideUp 0.25s ease-out both;
+  animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-float-slow {
+  animation: floatSlow 5s ease-in-out infinite;
+}
+
+.surface-glass {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }

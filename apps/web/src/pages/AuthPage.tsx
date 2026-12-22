@@ -78,15 +78,15 @@ export function AuthPage() {
 
   return (
     <div className="mx-auto flex max-w-lg flex-col justify-center px-4 pt-12 pb-16 sm:px-6 sm:pt-16">
-      <div className="mb-6 text-center">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-600 text-white shadow-md">
-          <ChefHat className="h-6 w-6" />
+      <div className="mb-7 text-center">
+        <div className="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 via-orange-600 to-amber-600 text-white shadow-[0_12px_28px_-8px_rgba(234,88,12,0.6)]">
+          <ChefHat className="h-7 w-7" />
         </div>
-        <h1 className="text-2xl font-extrabold text-stone-950">
-          {mode === "login" ? "Sign in to Twiggy Genie" : "Create your safe food profile"}
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-stone-950">
+          {mode === "login" ? "Welcome back" : "Create your dining profile"}
         </h1>
-        <p className="mt-1 text-sm text-stone-500">
-          Session secured with HttpOnly cookies. Zero tokens in localStorage.
+        <p className="mt-1.5 text-sm text-stone-500">
+          Secured with encrypted HttpOnly cookies — zero tokens in browser storage.
         </p>
       </div>
 

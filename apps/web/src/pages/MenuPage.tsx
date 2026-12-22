@@ -14,7 +14,8 @@ import {
 import { api } from "../lib/api";
 import { useAddToCart, useProfile } from "../lib/hooks";
 import { formatCurrency, formatPriceBand } from "../lib/utils";
-import { Badge, Button, buttonVariants, Card, Input, Spinner } from "../components/ui";
+import { getCuisineVisual } from "../lib/cuisine-theme";
+import { Button, buttonVariants, Card, Input, Spinner } from "../components/ui";
 import { DietBadge, SpiceIndicator } from "../components/DietBadge";
 
 export function MenuPage() {
@@ -62,9 +63,10 @@ export function MenuPage() {
   }
 
   const { restaurant, dishes, filteredOutUnsafe } = data;
+  const visual = getCuisineVisual(restaurant.cuisine);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 animate-fade-up">
       <Link
         to="/restaurants"
         className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 hover:text-orange-700"
@@ -74,53 +76,66 @@ export function MenuPage() {
       </Link>
 
       {/* Restaurant Header */}
-      <Card className="mb-6 p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs text-stone-400">{restaurant.id}</span>
-              <Badge variant={restaurant.isOpen ? "veg" : "danger"}>
-                {restaurant.isOpen ? "Open Now" : "Currently Closed"}
-              </Badge>
-              {restaurant.hasSuspiciousContent && (
-                <Badge variant="jain" title={`Blocked injection patterns: ${restaurant.riskFlags.join(", ")}`}>
-                  <ShieldAlert className="h-3 w-3" />
-                  Prompt injection sanitized
-                </Badge>
-              )}
+      <Card className="mb-6 overflow-hidden">
+        <div className={`bg-gradient-to-br ${visual.gradient} px-6 py-6 text-white`}>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-black/25 px-2.5 py-0.5 font-mono text-[10px] font-semibold backdrop-blur-md">
+                  {restaurant.id}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold backdrop-blur-md ${
+                    restaurant.isOpen ? "bg-emerald-500/90 text-white" : "bg-stone-950/75 text-stone-200"
+                  }`}
+                >
+                  {restaurant.isOpen ? "Open Now" : "Currently Closed"}
+                </span>
+                {restaurant.hasSuspiciousContent && (
+                  <span
+                    className="inline-flex items-center gap-1 rounded-full bg-amber-400/95 px-2.5 py-0.5 text-[10px] font-bold text-amber-950"
+                    title={`Blocked injection patterns: ${restaurant.riskFlags.join(", ")}`}
+                  >
+                    <ShieldAlert className="h-3 w-3" />
+                    Prompt injection sanitized
+                  </span>
+                )}
+              </div>
+              <h1 className="mt-2.5 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+                {restaurant.name}
+              </h1>
+              <p className="mt-1 text-sm text-white/90">
+                {visual.emoji} {restaurant.cuisine} · {formatPriceBand(restaurant.priceBand)} · Hours: {restaurant.openHours}
+              </p>
             </div>
-            <h1 className="mt-1.5 text-2xl font-extrabold text-stone-950 sm:text-3xl">
-              {restaurant.name}
-            </h1>
-            <p className="mt-1 text-sm text-stone-600">
-              {restaurant.cuisine} • {formatPriceBand(restaurant.priceBand)} • Hours: {restaurant.openHours}
-            </p>
-            <p className="mt-2 max-w-2xl text-xs text-stone-500">{restaurant.safeDescription}</p>
-          </div>
 
-          <div className="flex flex-wrap gap-3 text-xs">
-            <div className="rounded-xl bg-stone-50 px-3.5 py-2 text-center border border-stone-200">
-              <div className="flex items-center justify-center gap-1 font-extrabold text-stone-950 text-sm">
-                <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                {restaurant.rating.toFixed(1)}
+            <div className="flex flex-wrap gap-2.5 text-xs">
+              <div className="rounded-2xl bg-white/15 px-4 py-2 text-center backdrop-blur-md ring-1 ring-white/25">
+                <div className="flex items-center justify-center gap-1 font-extrabold text-sm tabular-nums">
+                  <Star className="h-4 w-4 fill-amber-300 text-amber-300" />
+                  {restaurant.rating.toFixed(1)}
+                </div>
+                <div className="text-[10px] text-white/80">Rating</div>
               </div>
-              <div className="text-[10px] text-stone-500">Rating</div>
-            </div>
-            <div className="rounded-xl bg-orange-50 px-3.5 py-2 text-center border border-orange-200">
-              <div className="flex items-center justify-center gap-1 font-extrabold text-orange-800 text-sm">
-                <Clock className="h-4 w-4" />
-                ~{restaurant.eta?.totalMinutes ?? 25}m
+              <div className="rounded-2xl bg-white/15 px-4 py-2 text-center backdrop-blur-md ring-1 ring-white/25">
+                <div className="flex items-center justify-center gap-1 font-extrabold text-sm tabular-nums">
+                  <Clock className="h-4 w-4" />
+                  ~{restaurant.eta?.totalMinutes ?? 25}m
+                </div>
+                <div className="text-[10px] text-white/80">{restaurant.eta?.etaSource.replace(/_/g, " ")}</div>
               </div>
-              <div className="text-[10px] text-orange-700">{restaurant.eta?.etaSource.replace(/_/g, " ")}</div>
-            </div>
-            <div className="rounded-xl bg-stone-50 px-3.5 py-2 text-center border border-stone-200">
-              <div className="flex items-center justify-center gap-1 font-bold text-stone-800 text-sm">
-                <MapPin className="h-4 w-4 text-stone-500" />
-                {restaurant.city}
+              <div className="rounded-2xl bg-white/15 px-4 py-2 text-center backdrop-blur-md ring-1 ring-white/25">
+                <div className="flex items-center justify-center gap-1 font-bold text-sm">
+                  <MapPin className="h-4 w-4" />
+                  {restaurant.city}
+                </div>
+                <div className="text-[10px] text-white/80">City</div>
               </div>
-              <div className="text-[10px] text-stone-500">Location</div>
             </div>
           </div>
+        </div>
+        <div className="px-6 py-3.5 text-xs text-stone-600 bg-white">
+          {restaurant.safeDescription}
         </div>
 
         {!restaurant.isOpen && (
