@@ -43,3 +43,14 @@ sequenceDiagram
 - Exact coordinates (`etaSource: "exact_coordinates"`): `Haversine distance × 1.25 road factor / avgSpeedKmh + prepMinutes`.
 - Missing user coordinates (`etaSource: "city_center_fallback"`): uses documented city center coordinates and marks `distanceKm: null` so the API never claims an exact distance-based ETA.
 - Missing all coordinates (`etaSource: "default_fallback"`): adds conservative 20-minute travel fallback.
+
+## 5. Key Architectural Trade-offs
+
+| Decision | Chosen Approach | Alternative Considered | Rationale & Trade-off |
+|---|---|---|---|
+| **Hosting split** | React/Vite SPA on **Vercel**; Fastify API + MCP server on **Railway** | All-in-one Vercel Serverless Functions | Serverless functions terminate background timers and complicate long-lived Streamable HTTP MCP connections; Railway keeps the order simulator and `/mcp` alive cleanly while Vercel serves the static SPA globally. |
+| **Database** | **MongoDB Atlas (M0 replica set)** via **Prisma 6** | Standalone local MongoDB or PostgreSQL | Matches project spec and deploys effortlessly with Vercel/Railway. Prisma requires a MongoDB replica set for writes/transactions (`P2031`); Atlas M0 provides one out of the box. Concurrent write conflicts (`P2034`) are explicitly mapped to `409 Conflict`. |
+| **MCP boundary** | Stateless per-request **Streamable HTTP** MCP server forwarding Bearer JWT to `apps/api` | Direct Prisma DB access inside `apps/mcp` | Zero duplicated business logic and zero DB credentials on the MCP service. Slightly adds one internal HTTPS hop per tool call in exchange for single-source-of-truth safety enforcement and defense-in-depth auth. |
+| **Web session auth** | `HttpOnly; Secure; SameSite=None` cookies across Vercel ↔ Railway | `localStorage` JWT bearer tokens | Eliminates XSS token theft from JS storage. Trade-off: strict Incognito / Safari third-party cookie policies can block cross-origin cookies; a future improvement is same-origin proxying via Vercel rewrites or a custom shared parent domain. |
+| **Untrusted dataset text** | Preserve raw `description` in MongoDB; sanitize at API/agent boundary (`safeDescription`, `riskFlags`, `<untrusted_*>` delimiters) | Overwrite/clean dataset text during seed | Preserves competition dataset fidelity and allows security tests to assert live prompt-injection detection against original payloads (`R007`…`R118`). |
+| **AI agent fallback** | Vercel AI SDK (Gemini / OpenAI-compatible) + deterministic safety-first tool agent | Hard-fail when API key is missing | Ensures the live demo, web chat, and reproducible `40/40` intent eval work reliably without committing or exposing paid LLM keys. Trade-off: deterministic fallback is narrower on open-ended phrasing than a frontier LLM. |
