@@ -1,18 +1,21 @@
 services:
   - type: web
     name: twiggy-genie-api
-    env: node
-    plan: starter
-    buildCommand: npm install && npm run generate -w @twiggy/database && npm run build -w @twiggy/shared && npm run build -w @twiggy/database && npm run build -w @twiggy/api
+    runtime: node
+    plan: free
+    autoDeploy: true
+    buildCommand: npm install --include=dev --no-audit --no-fund && npm run generate -w @twiggy/database && npm run build -w @twiggy/shared && npm run build -w @twiggy/database && npm run build -w @twiggy/api
     startCommand: node apps/api/dist/server.js
     healthCheckPath: /health
     envVars:
+      - key: NODE_VERSION
+        value: "20"
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
         sync: false
       - key: JWT_SECRET
-        generateValue: true
+        sync: false
       - key: COOKIE_SECRET
         generateValue: true
       - key: COOKIE_SECURE
@@ -20,7 +23,7 @@ services:
       - key: COOKIE_SAME_SITE
         value: none
       - key: CORS_ORIGINS
-        sync: false
+        value: https://twiggy-genie-hazel.vercel.app
       - key: AI_PROVIDER
         value: auto
       - key: GEMINI_API_KEY
@@ -30,12 +33,15 @@ services:
 
   - type: web
     name: twiggy-genie-mcp
-    env: node
-    plan: starter
-    buildCommand: npm install && npm run build -w @twiggy/shared && npm run build -w @twiggy/mcp
+    runtime: node
+    plan: free
+    autoDeploy: true
+    buildCommand: npm install --include=dev --no-audit --no-fund && npm run build -w @twiggy/shared && npm run build -w @twiggy/mcp
     startCommand: node apps/mcp/dist/server.js
     healthCheckPath: /health
     envVars:
+      - key: NODE_VERSION
+        value: "20"
       - key: NODE_ENV
         value: production
       - key: API_BASE_URL

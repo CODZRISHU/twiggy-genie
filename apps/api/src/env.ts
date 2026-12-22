@@ -25,7 +25,11 @@ const EnvSchema = z.object({
     .optional()
     .transform((v) => v === "true"),
   COOKIE_SAME_SITE: z.enum(["lax", "strict", "none"]).default("lax"),
-  API_PORT: z.coerce.number().int().positive().default(3001),
+  API_PORT: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(Number(process.env.PORT) || 3001),
   API_HOST: z.string().default("0.0.0.0"),
   CORS_ORIGINS: z.string().default("http://localhost:5173,http://127.0.0.1:5173"),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(180),
