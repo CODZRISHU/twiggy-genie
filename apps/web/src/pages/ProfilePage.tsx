@@ -6,7 +6,7 @@ import { ALLERGENS, CITIES, DIETS, type Diet } from "@twiggy/shared";
 import { api, MCP_PUBLIC_URL } from "../lib/api";
 import { useProfile } from "../lib/hooks";
 import { useUiStore } from "../store/ui";
-import { Button, Card, EmptyState, Input } from "../components/ui";
+import { Button, buttonVariants, Card, EmptyState, Input } from "../components/ui";
 import { cn } from "../lib/utils";
 
 export function ProfilePage() {
@@ -65,7 +65,7 @@ export function ProfilePage() {
           icon={<UserIcon className="h-6 w-6" />}
           title="Sign in to manage preferences"
           description="Set your dietary rules, allergens, delivery address, and default budget."
-          action={<Link to="/auth"><Button>Sign In</Button></Link>}
+          action={<Link to="/auth" className={buttonVariants()}>Sign In</Link>}
         />
       </div>
     );

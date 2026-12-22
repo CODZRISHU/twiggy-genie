@@ -10,7 +10,7 @@ import {
   Terminal,
   UtensilsCrossed,
 } from "lucide-react";
-import { Badge, Button, Card } from "../components/ui";
+import { Badge, buttonVariants, Card } from "../components/ui";
 import { MCP_PUBLIC_URL } from "../lib/api";
 
 export function LandingPage() {
@@ -29,9 +29,10 @@ export function LandingPage() {
 
         <div className="relative grid gap-12 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7 space-y-6">
-            <Badge variant="brand" className="px-3 py-1 text-xs">
-              <Sparkles className="h-3.5 w-3.5" />
-              Powered by Streamable HTTP MCP • 120 Restaurants • 3,000 Dishes
+            <Badge variant="brand" className="px-3 py-1 text-xs flex-wrap">
+              <Sparkles className="h-3.5 w-3.5 shrink-0" />
+              <span>Streamable HTTP MCP</span>
+              <span className="hidden sm:inline">• 120 Restaurants • 3,000 Dishes</span>
             </Badge>
 
             <h1 className="text-4xl font-extrabold tracking-tight text-stone-950 sm:text-5xl lg:text-6xl leading-[1.08]">
@@ -43,17 +44,13 @@ export function LandingPage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link to="/chat">
-                <Button size="lg">
-                  Try Genie AI
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
+              <Link to="/chat" className={buttonVariants({ size: "lg" })}>
+                Try Genie AI
+                <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link to="/restaurants">
-                <Button variant="outline" size="lg">
-                  <UtensilsCrossed className="h-4 w-4" />
-                  Browse 120 Restaurants
-                </Button>
+              <Link to="/restaurants" className={buttonVariants({ variant: "outline", size: "lg" })}>
+                <UtensilsCrossed className="h-4 w-4" />
+                Browse 120 Restaurants
               </Link>
             </div>
 

@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   ChefHat,
   LogOut,
@@ -16,7 +17,7 @@ import { api } from "../lib/api";
 import { useCart, useProfile } from "../lib/hooks";
 import { useUiStore } from "../store/ui";
 import { cn } from "../lib/utils";
-import { Button } from "./ui";
+import { Button, buttonVariants } from "./ui";
 import { CartDrawer } from "./CartDrawer";
 
 export function Layout() {
@@ -27,6 +28,12 @@ export function Layout() {
   const clearToast = useUiStore((s) => s.clearToast);
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Always reset scroll position on SPA route changes
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  }, [location.pathname]);
 
   const handleLogout = async () => {
     await api.logout();
@@ -38,7 +45,7 @@ export function Layout() {
 
   const navClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      "inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
+      "inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium transition-colors",
       isActive
         ? "bg-orange-100 text-orange-800"
         : "text-stone-600 hover:bg-stone-100 hover:text-stone-950"
@@ -110,8 +117,8 @@ export function Layout() {
                 <span className="hidden sm:inline">Sign Out</span>
               </Button>
             ) : (
-              <Link to="/auth">
-                <Button size="sm">Sign In</Button>
+              <Link to="/auth" className={buttonVariants({ size: "sm" })}>
+                Sign In
               </Link>
             )}
           </div>
@@ -119,18 +126,22 @@ export function Layout() {
 
         {/* Mobile bottom-strip nav */}
         <nav className="flex md:hidden items-center justify-around border-t border-stone-200/70 bg-white px-2 py-1.5 text-xs">
-          <NavLink to="/chat" className={({ isActive }) => cn("flex items-center gap-1 px-2.5 py-1 rounded-lg font-medium", isActive ? "text-orange-700 bg-orange-50" : "text-stone-600")}>
+          <NavLink to="/chat" className={({ isActive }) => cn("flex items-center gap-1 px-2.5 py-1 rounded-lg font-medium whitespace-nowrap", isActive ? "text-orange-700 bg-orange-50" : "text-stone-600")}>
             <Sparkles className="h-3.5 w-3.5" /> Genie
           </NavLink>
-          <NavLink to="/restaurants" className={({ isActive }) => cn("flex items-center gap-1 px-2.5 py-1 rounded-lg font-medium", isActive ? "text-orange-700 bg-orange-50" : "text-stone-600")}>
+          <NavLink to="/restaurants" className={({ isActive }) => cn("flex items-center gap-1 px-2.5 py-1 rounded-lg font-medium whitespace-nowrap", isActive ? "text-orange-700 bg-orange-50" : "text-stone-600")}>
             <Store className="h-3.5 w-3.5" /> Explore
           </NavLink>
-          <NavLink to="/orders" className={({ isActive }) => cn("flex items-center gap-1 px-2.5 py-1 rounded-lg font-medium", isActive ? "text-orange-700 bg-orange-50" : "text-stone-600")}>
-            <Package className="h-3.5 w-3.5" /> Orders
-          </NavLink>
-          <NavLink to="/profile" className={({ isActive }) => cn("flex items-center gap-1 px-2.5 py-1 rounded-lg font-medium", isActive ? "text-orange-700 bg-orange-50" : "text-stone-600")}>
-            <UserIcon className="h-3.5 w-3.5" /> Profile
-          </NavLink>
+          {user && (
+            <>
+              <NavLink to="/orders" className={({ isActive }) => cn("flex items-center gap-1 px-2.5 py-1 rounded-lg font-medium whitespace-nowrap", isActive ? "text-orange-700 bg-orange-50" : "text-stone-600")}>
+                <Package className="h-3.5 w-3.5" /> Orders
+              </NavLink>
+              <NavLink to="/profile" className={({ isActive }) => cn("flex items-center gap-1 px-2.5 py-1 rounded-lg font-medium whitespace-nowrap", isActive ? "text-orange-700 bg-orange-50" : "text-stone-600")}>
+                <UserIcon className="h-3.5 w-3.5" /> Profile
+              </NavLink>
+            </>
+          )}
         </nav>
       </header>
 

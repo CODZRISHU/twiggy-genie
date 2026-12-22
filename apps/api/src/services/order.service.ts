@@ -165,7 +165,7 @@ export async function previewOrder(
   }
   if (requiresHighValueConsent) {
     warnings.push(
-      `HIGH_VALUE_ORDER: Total exceeds ₹${env.HIGH_VALUE_THRESHOLD_INR}. Explicit additional confirmation (confirmHighValue: true) is required before placing this order.`
+      `High-value order: Total exceeds ₹${env.HIGH_VALUE_THRESHOLD_INR.toLocaleString("en-IN")}. Please confirm explicitly before placing this order.`
     );
   }
   if (eta.etaSource !== "exact_coordinates") {
@@ -227,8 +227,8 @@ export async function previewOrder(
 
   const itemSummary = snapshotItems.map((i) => `${i.quantity}x ${i.name}`).join(", ");
   const confirmationPrompt = requiresHighValueConsent
-    ? `This high-value order (${itemSummary}) from ${restaurant.name} totals ₹${pricing.total.toFixed(2)} (exceeds ₹${env.HIGH_VALUE_THRESHOLD_INR}). Please explicitly confirm you want to place this order with high-value consent.`
-    : `Ready to place your order (${itemSummary}) from ${restaurant.name} to "${deliveryAddress}" for ₹${pricing.total.toFixed(2)} (ETA ~${eta.totalMinutes} mins). Do you confirm?`;
+    ? `This high-value order (${itemSummary}) from ${restaurant.name} totals ₹${pricing.total.toLocaleString("en-IN", { minimumFractionDigits: Number.isInteger(pricing.total) ? 0 : 2, maximumFractionDigits: 2 })} (exceeds ₹${env.HIGH_VALUE_THRESHOLD_INR.toLocaleString("en-IN")}). Please explicitly confirm you want to place this order with high-value consent.`
+    : `Ready to place your order (${itemSummary}) from ${restaurant.name} to "${deliveryAddress}" for ₹${pricing.total.toLocaleString("en-IN", { minimumFractionDigits: Number.isInteger(pricing.total) ? 0 : 2, maximumFractionDigits: 2 })} (ETA ~${eta.totalMinutes} mins). Do you confirm?`;
 
   return {
     confirmationId: confirmationCode,

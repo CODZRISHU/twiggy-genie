@@ -619,6 +619,10 @@ async function runDeterministicAgent(
         data: { lastRestaurantId: targetRestaurant.id },
       });
 
+      const substitutedNote = !targetDish.name.toLowerCase().includes(matchedKeyword)
+        ? `I couldn't find a ${user.diet}-safe "${matchedKeyword}" in ${city}, so I selected the closest safe match: **${targetDish.name}** from **${targetRestaurant.name}**.\n\n`
+        : "";
+
       // Automatically generate preview if user said "order ..." so they always see total & confirm before placing!
       if (/\border\b|\bfor two\b/i.test(lower)) {
         preview = await trace(
@@ -633,7 +637,7 @@ async function runDeterministicAgent(
         needsConfirmation = true;
         needsHighValueConfirmation = preview.safetyStatus.requiresHighValueConsent;
         return {
-          reply: `Added **${qty}x ${targetDish.name}** from **${targetRestaurant.name}** to your cart.\n\n${preview.confirmationPrompt}`,
+          reply: `${substitutedNote}Added **${qty}x ${targetDish.name}** from **${targetRestaurant.name}** to your cart.\n\n${preview.confirmationPrompt}`,
           agentMode: "deterministic",
           toolCalls,
           restaurants: restaurants?.slice(0, 4),

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -14,7 +15,7 @@ import { api } from "../lib/api";
 import { useProfile } from "../lib/hooks";
 import { useUiStore } from "../store/ui";
 import { formatCurrency, formatStatusLabel } from "../lib/utils";
-import { Badge, Button, Card, EmptyState, Spinner } from "../components/ui";
+import { Badge, Button, buttonVariants, Card, EmptyState, Spinner } from "../components/ui";
 
 const STEP_ICONS = [Package, CheckCircle2, Utensils, Truck, CheckCircle2];
 
@@ -23,6 +24,7 @@ export function OrdersPage() {
   const { data: user } = useProfile();
   const qc = useQueryClient();
   const showToast = useUiStore((s) => s.showToast);
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
 
   const ordersQuery = useQuery({
     queryKey: ["orders"],
@@ -60,7 +62,7 @@ export function OrdersPage() {
           icon={<Package className="h-6 w-6" />}
           title="Sign in to view your orders"
           description="Track live delivery progress and inspect your order history."
-          action={<Link to="/auth"><Button>Sign In</Button></Link>}
+          action={<Link to="/auth" className={buttonVariants()}>Sign In</Link>}
         />
       </div>
     );
@@ -83,7 +85,7 @@ export function OrdersPage() {
             icon={<Package className="h-6 w-6" />}
             title="Order not found"
             description="This order doesn't exist or belongs to another user."
-            action={<Link to="/orders"><Button variant="outline">All Orders</Button></Link>}
+            action={<Link to="/orders" className={buttonVariants({ variant: "outline" })}>All Orders</Link>}
           />
         </div>
       );
@@ -147,10 +149,14 @@ export function OrdersPage() {
           )}
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-4 text-xs text-stone-600">
-            <span className="inline-flex items-center gap-1.5">
-              <Clock className="h-4 w-4 text-orange-600" />
-              Estimated delivery: <strong>~{order.etaMinutes} mins</strong> ({order.etaSource.replace(/_/g, " ")})
-            </span>
+            {!cancelled ? (
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="h-4 w-4 text-orange-600" />
+                Estimated delivery: <strong>~{order.etaMinutes} mins</strong> ({order.etaSource.replace(/_/g, " ")})
+              </span>
+            ) : (
+              <span className="text-stone-400">Delivery cancelled</span>
+            )}
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="h-4 w-4 text-stone-400" />
               {order.deliveryAddress}
@@ -178,14 +184,38 @@ export function OrdersPage() {
 
           {order.canCancel && (
             <div className="pt-2">
-              <Button
-                variant="destructive"
-                size="sm"
-                loading={cancelMutation.isPending}
-                onClick={() => cancelMutation.mutate(order.orderNumber)}
-              >
-                Cancel Order
-              </Button>
+              {!confirmingCancel ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-red-700 border-red-200 hover:bg-red-50"
+                  onClick={() => setConfirmingCancel(true)}
+                >
+                  Cancel Order
+                </Button>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-900">
+                  <span className="font-semibold">Cancel order {order.orderNumber}?</span>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    loading={cancelMutation.isPending}
+                    onClick={() => {
+                      cancelMutation.mutate(order.orderNumber);
+                      setConfirmingCancel(false);
+                    }}
+                  >
+                    Yes, Cancel
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setConfirmingCancel(false)}
+                  >
+                    Keep Order
+                  </Button>
+                </div>
+              )}
             </div>
           )}
         </Card>
@@ -223,7 +253,7 @@ export function OrdersPage() {
           icon={<Package className="h-6 w-6" />}
           title="No orders yet"
           description="Chat with Twiggy Genie or explore menus to place your first safe order."
-          action={<Link to="/chat"><Button>Order with Genie AI</Button></Link>}
+          action={<Link to="/chat" className={buttonVariants()}>Order with Genie AI</Link>}
         />
       ) : (
         <div className="space-y-3">

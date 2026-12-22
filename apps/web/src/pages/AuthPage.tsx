@@ -77,7 +77,7 @@ export function AuthPage() {
   };
 
   return (
-    <div className="mx-auto flex max-w-lg flex-col justify-center px-4 py-12 sm:px-6">
+    <div className="mx-auto flex max-w-lg flex-col justify-center px-4 pt-12 pb-16 sm:px-6 sm:pt-16">
       <div className="mb-6 text-center">
         <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-600 text-white shadow-md">
           <ChefHat className="h-6 w-6" />

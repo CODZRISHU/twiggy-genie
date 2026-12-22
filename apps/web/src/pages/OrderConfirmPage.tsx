@@ -13,7 +13,7 @@ import { api } from "../lib/api";
 import { useCart, useProfile } from "../lib/hooks";
 import { useUiStore } from "../store/ui";
 import { formatCurrency } from "../lib/utils";
-import { Badge, Button, Card, EmptyState } from "../components/ui";
+import { Badge, Button, buttonVariants, Card, EmptyState } from "../components/ui";
 import { DietBadge } from "../components/DietBadge";
 
 export function OrderConfirmPage() {
@@ -86,7 +86,7 @@ export function OrderConfirmPage() {
           icon={<Lock className="h-6 w-6" />}
           title="Sign in required"
           description="Sign in to review and confirm your food order."
-          action={<Link to="/auth"><Button>Sign In</Button></Link>}
+          action={<Link to="/auth" className={buttonVariants()}>Sign In</Link>}
         />
       </div>
     );
@@ -109,7 +109,7 @@ export function OrderConfirmPage() {
                 Generate Order Preview
               </Button>
             ) : (
-              <Link to="/restaurants"><Button>Explore Restaurants</Button></Link>
+              <Link to="/restaurants" className={buttonVariants()}>Explore Restaurants</Link>
             )
           }
         />

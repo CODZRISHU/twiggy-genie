@@ -93,7 +93,7 @@ export const RestaurantSearchQuerySchema = z.object({
     .union([z.boolean(), z.enum(["true", "false"])])
     .transform((v) => v === true || v === "true")
     .optional(),
-  limit: z.coerce.number().int().min(1).max(50).default(20),
+  limit: z.coerce.number().int().min(1).max(150).default(20),
 });
 
 export const EtaInfoSchema = z.object({

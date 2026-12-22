@@ -21,6 +21,12 @@
     background-color: var(--color-cream);
     color: var(--color-ink);
   }
+
+  select {
+    line-height: 1.25;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
 }
 
 /* Subtle custom scrollbars for chat and cart drawer */

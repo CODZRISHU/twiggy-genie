@@ -16,9 +16,10 @@ export function RestaurantsPage() {
   const [minRating, setMinRating] = useState("");
   const [maxPriceBand, setMaxPriceBand] = useState("");
   const [openOnly, setOpenOnly] = useState(true);
+  const [limit, setLimit] = useState(24);
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ["restaurants", { query, city, cuisine, minRating, maxPriceBand, openOnly }],
+    queryKey: ["restaurants", { query, city, cuisine, minRating, maxPriceBand, openOnly, limit }],
     queryFn: () =>
       api.searchRestaurants({
         query: query || undefined,
@@ -27,9 +28,11 @@ export function RestaurantsPage() {
         minRating: minRating || undefined,
         maxPriceBand: maxPriceBand || undefined,
         openOnly,
-        limit: 40,
+        limit,
       }),
   });
+
+  const matchLabel = data ? `${data.total} ${data.total === 1 ? "match" : "matches"}` : "";
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
@@ -46,7 +49,10 @@ export function RestaurantsPage() {
         </div>
         {data && (
           <Badge variant="brand" className="self-start sm:self-auto px-3 py-1">
-            {data.total} matches
+            {matchLabel}
+            {data.restaurants.length < data.total
+              ? ` • Showing ${data.restaurants.length}`
+              : ""}
           </Badge>
         )}
       </div>
@@ -157,6 +163,7 @@ export function RestaurantsPage() {
           }
         />
       ) : (
+        <>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {data.restaurants.map((r) => (
             <Link key={r.id} to={`/restaurants/${r.id}`} className="group">
@@ -213,6 +220,20 @@ export function RestaurantsPage() {
             </Link>
           ))}
         </div>
+        {data.restaurants.length < data.total && (
+          <div className="mt-8 flex flex-col items-center gap-2">
+            <p className="text-xs text-stone-500">
+              Showing {data.restaurants.length} of {data.total} restaurants
+            </p>
+            <Button
+              variant="outline"
+              onClick={() => setLimit((prev) => Math.min(120, prev + 24))}
+            >
+              Load More Restaurants ({data.total - data.restaurants.length} remaining)
+            </Button>
+          </div>
+        )}
+        </>
       )}
     </div>
   );

@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   AlertTriangle,
   ArrowLeft,
+  Ban,
   Clock,
   MapPin,
   Plus,
@@ -13,7 +14,7 @@ import {
 import { api } from "../lib/api";
 import { useAddToCart, useProfile } from "../lib/hooks";
 import { formatCurrency, formatPriceBand } from "../lib/utils";
-import { Badge, Button, Card, Input, Spinner } from "../components/ui";
+import { Badge, Button, buttonVariants, Card, Input, Spinner } from "../components/ui";
 import { DietBadge, SpiceIndicator } from "../components/DietBadge";
 
 export function MenuPage() {
@@ -53,8 +54,8 @@ export function MenuPage() {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
         <p className="text-red-600 font-semibold">{error instanceof Error ? error.message : "Restaurant not found"}</p>
-        <Link to="/restaurants">
-          <Button variant="outline" className="mt-4">Back to Restaurants</Button>
+        <Link to="/restaurants" className={buttonVariants({ variant: "outline", className: "mt-4" })}>
+          Back to Restaurants
         </Link>
       </div>
     );
@@ -237,7 +238,7 @@ export function MenuPage() {
                   addToCart.mutate({ dishId: dish.id, quantity: 1 });
                 }}
               >
-                <Plus className="h-3.5 w-3.5" />
+                {unsafe ? <Ban className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
                 {unsafe ? "Blocked" : "Add"}
               </Button>
             </Card>

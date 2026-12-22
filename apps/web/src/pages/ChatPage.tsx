@@ -24,7 +24,7 @@ import { api } from "../lib/api";
 import { useAddToCart, useProfile } from "../lib/hooks";
 import { useUiStore } from "../store/ui";
 import { formatCurrency } from "../lib/utils";
-import { Badge, Button, Card, Input } from "../components/ui";
+import { Badge, Button, buttonVariants, Card, Input } from "../components/ui";
 import { DietBadge } from "../components/DietBadge";
 
 interface ChatMessage {
@@ -70,10 +70,12 @@ export function ChatPage() {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [pendingConfirmationId, setPendingConfirmationId] = useState<string | undefined>();
-  const endRef = useRef<HTMLDivElement>(null);
+  const threadRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (threadRef.current) {
+      threadRef.current.scrollTop = threadRef.current.scrollHeight;
+    }
   }, [messages, sending]);
 
   const sendMessage = async (
@@ -163,11 +165,11 @@ export function ChatPage() {
           Your dietary preferences, allergens, cart, and order confirmations are strictly isolated to your authenticated profile.
         </p>
         <div className="mt-6 flex justify-center gap-3">
-          <Link to="/auth">
-            <Button size="lg">Sign In / Sign Up</Button>
+          <Link to="/auth" className={buttonVariants({ size: "lg" })}>
+            Sign In / Sign Up
           </Link>
-          <Link to="/restaurants">
-            <Button variant="outline" size="lg">Browse Restaurants</Button>
+          <Link to="/restaurants" className={buttonVariants({ variant: "outline", size: "lg" })}>
+            Browse Restaurants
           </Link>
         </div>
       </div>
@@ -175,9 +177,9 @@ export function ChatPage() {
   }
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-4rem)] max-w-5xl flex-col px-4 py-4 sm:px-6">
+    <div className="mx-auto flex h-[calc(100dvh-4.25rem)] min-h-[520px] max-w-5xl flex-col overflow-hidden px-4 py-3 sm:px-6">
       {/* User Safety Profile Strip */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-stone-200 bg-white px-4 py-2.5 text-xs">
+      <div className="mb-3 shrink-0 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-stone-200 bg-white px-4 py-2.5 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-emerald-600" />
           <span className="font-semibold text-stone-800">Active Guardrails:</span>
@@ -194,7 +196,7 @@ export function ChatPage() {
       </div>
 
       {/* Chat Thread */}
-      <div className="flex-1 overflow-y-auto space-y-4 rounded-2xl border border-stone-200/80 bg-white/60 p-4 sm:p-5">
+      <div ref={threadRef} className="flex-1 overflow-y-auto space-y-4 rounded-2xl border border-stone-200/80 bg-white/60 p-4 sm:p-5">
         {messages.map((msg) => (
           <div
             key={msg.id}
@@ -245,7 +247,7 @@ export function ChatPage() {
                     <ShieldAlert className="h-3.5 w-3.5" /> Safety Guardrail Triggered
                   </div>
                 )}
-                {msg.content.replace(/\*\*/g, "")}
+                {msg.content.replace(/\*\*/g, "").replace(/\*(.*?)\*/g, "$1")}
               </div>
 
               {/* Inline Restaurant Cards */}
@@ -371,8 +373,8 @@ export function ChatPage() {
                       Status: {msg.order.status.replace(/_/g, " ")} • {formatCurrency(msg.order.pricing.total)}
                     </p>
                   </div>
-                  <Link to={`/orders/${msg.order.orderNumber}`}>
-                    <Button size="sm" variant="success">Track Live</Button>
+                  <Link to={`/orders/${msg.order.orderNumber}`} className={buttonVariants({ variant: "success", size: "sm" })}>
+                    Track Live
                   </Link>
                 </Card>
               )}
@@ -396,11 +398,10 @@ export function ChatPage() {
             </div>
           </div>
         )}
-        <div ref={endRef} />
       </div>
 
       {/* Quick Prompts */}
-      <div className="mt-2.5 flex gap-2 overflow-x-auto pb-1">
+      <div className="mt-2.5 shrink-0 flex flex-wrap gap-1.5 pb-1">
         {SUGGESTED_PROMPTS.map((p) => (
           <button
             key={p}
