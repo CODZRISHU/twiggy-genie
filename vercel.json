@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "installCommand": "npm install",
+  "installCommand": "rm -f package-lock.json && npm install --include=optional --no-audit --no-fund",
   "buildCommand": "npm run build -w @twiggy/shared && npm run build -w @twiggy/web",
   "outputDirectory": "apps/web/dist",
   "rewrites": [
